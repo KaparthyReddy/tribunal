@@ -2,6 +2,10 @@
 
 Tribunal exposes four tools over stdio: `submit`, `verdict`, `verify` and `replay`.
 
+The server has been checked end to end over stdio with the MCP Python SDK's client, using
+`scripts/mcp_smoke.py`. No agent has used it yet, and the client configurations below follow each
+client's documented format and have not been tested.
+
 Install the repository once and keep a `.env` with your model settings in it:
 
 ```
@@ -12,6 +16,16 @@ uv sync
 ```
 
 Replace `/ABSOLUTE/PATH/TO/tribunal` below with the real path.
+
+## Smoke test
+
+```
+uv run python scripts/mcp_smoke.py
+```
+
+It starts `tribunal mcp` as a subprocess, builds a throwaway repository with a seeded regression,
+and calls all four tools. It needs Docker and a working model (Ollama by default) and takes about a
+minute. The exit code is 0 when every check passes.
 
 ## Claude Code
 
