@@ -20,7 +20,7 @@ A human reads the verdict and the receipt, not the raw diff.
 
 - CLI: `tribunal submit`, `verdict`, `verify-receipt`, `replay`, `trust`, `public-key`
 - HTTP API: `tribunal serve`, interactive docs at `/docs`
-- MCP server: `tribunal mcp` with `submit`, `verdict`, `verify`, `replay`. It is tested through direct tool calls and the SDK's tool listing, and has not yet been driven by a real MCP client
+- MCP server: `tribunal mcp` with `submit`, `verdict`, `verify`, `replay`. Checked end to end over stdio with the MCP Python SDK's client (`scripts/mcp_smoke.py`), and not yet used by an agent
 - GitHub Action: verifies pull requests and comments the verdict. It is unit-tested against mocked GitHub APIs and has not yet run on a real pull request
 
 ## Guarantees
