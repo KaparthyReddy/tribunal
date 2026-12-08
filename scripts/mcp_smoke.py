@@ -66,7 +66,9 @@ async def run(repo: Path) -> int:
         ) as session:
             await session.initialize()
             tools = sorted(tool.name for tool in (await session.list_tools()).tools)
-            check("four tools listed", tools == ["replay", "submit", "verdict", "verify"], str(tools))
+            check(
+                "four tools listed", tools == ["replay", "submit", "verdict", "verify"], str(tools)
+            )
 
             submitted = payload(
                 await session.call_tool(
@@ -99,12 +101,19 @@ async def run(repo: Path) -> int:
             verified = payload(
                 await session.call_tool("verify", {"receipt_id": submitted["receipt_id"]})
             )
-            check("receipt verifies and is trusted", bool(verified.get("intact") and verified.get("trusted")))
+            check(
+                "receipt verifies and is trusted",
+                bool(verified.get("intact") and verified.get("trusted")),
+            )
 
             replayed = payload(
                 await session.call_tool("replay", {"receipt_id": submitted["receipt_id"]})
             )
-            check("replay reproduces", replayed.get("overall") == "reproduced", str(replayed.get("overall")))
+            check(
+                "replay reproduces",
+                replayed.get("overall") == "reproduced",
+                str(replayed.get("overall")),
+            )
 
     print("all checks passed" if not failures else f"{len(failures)} check(s) failed")
     return 1 if failures else 0
