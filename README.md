@@ -1,5 +1,7 @@
 # Tribunal
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/kaparthyreddy/tribunal)](https://m8ven.ai/mcp/kaparthyreddy/tribunal?s=readme)
+
 Adversarial verification for AI-written code.
 
 Coding agents produce diffs. Tribunal decides whether anyone should trust them.
