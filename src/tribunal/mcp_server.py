@@ -4,6 +4,7 @@ from collections.abc import Callable
 from typing import Any
 
 from mcp.server.fastmcp import FastMCP
+from mcp.types import ToolAnnotations
 
 from tribunal.config import Settings, get_settings
 from tribunal.pipeline import Pipeline, SubmissionError, build_pipeline
@@ -18,6 +19,25 @@ INSTRUCTIONS = (
     "Tribunal verifies AI-written code changes. Call submit with a local git repository, a "
     "base ref and a head ref. It runs adversarial checks in a network-less sandbox and returns "
     "a signed verdict. Treat a fail verdict as blocking and inconclusive as needing human review."
+)
+
+READ_ONLY = ToolAnnotations(
+    readOnlyHint=True,
+    destructiveHint=False,
+    idempotentHint=True,
+    openWorldHint=False,
+)
+SUBMIT = ToolAnnotations(
+    readOnlyHint=False,
+    destructiveHint=False,
+    idempotentHint=False,
+    openWorldHint=True,
+)
+REPLAY = ToolAnnotations(
+    readOnlyHint=False,
+    destructiveHint=False,
+    idempotentHint=True,
+    openWorldHint=True,
 )
 
 
@@ -120,7 +140,7 @@ def create_server(pipeline: Pipeline | None = None, settings: Settings | None = 
     tools = TribunalTools(lambda: pipeline if pipeline is not None else build_pipeline(resolved))
     server = FastMCP("tribunal", instructions=INSTRUCTIONS)
 
-    @server.tool()
+    @server.tool(annotations=SUBMIT)
     def submit(
         repo_path: str,
         base: str,
@@ -140,17 +160,17 @@ def create_server(pipeline: Pipeline | None = None, settings: Settings | None = 
         """
         return tools.submit(repo_path, base, head, title, description, agent, test_command, repo)
 
-    @server.tool()
+    @server.tool(annotations=READ_ONLY)
     def verdict(submission_id: str) -> dict[str, Any]:
         """Return the status and latest verdict for a previous submission."""
         return tools.verdict(submission_id)
 
-    @server.tool()
+    @server.tool(annotations=READ_ONLY)
     def verify(receipt_id: str) -> dict[str, Any]:
         """Check a receipt's digest and Ed25519 signature, and whether this server signed it."""
         return tools.verify(receipt_id)
 
-    @server.tool()
+    @server.tool(annotations=REPLAY)
     def replay(receipt_id: str, repo_path: str | None = None) -> dict[str, Any]:
         """Re-run every sandboxed command in a receipt at its exact commit and compare outcomes.
 
