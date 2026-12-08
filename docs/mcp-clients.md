@@ -57,6 +57,21 @@ claude mcp add tribunal -- uv run --directory /ABSOLUTE/PATH/TO/tribunal tribuna
 command = "uv"
 args = ["run", "--directory", "/ABSOLUTE/PATH/TO/tribunal", "tribunal", "mcp"]
 ```
+## Tool annotations
+
+Every tool declares all four MCP hints, so clients can decide what to ask before running it.
+
+| Tool | Read only | Destructive | Idempotent | Open world |
+| --- | --- | --- | --- | --- |
+| `submit` | no | no | no | yes |
+| `verdict` | yes | no | yes | no |
+| `verify` | yes | no | yes | no |
+| `replay` | no | no | yes | yes |
+
+`submit` and `replay` run commands in a Docker container, and may pull a sandbox image. `submit` may
+also call a remote model if one is configured. That is why they are open world and not read only.
+Neither modifies the repository under review. `submit` records a new submission and receipt on every
+call, so repeating it is not idempotent. `replay` writes nothing durable.
 
 ## Using it
 
